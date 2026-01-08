@@ -47,38 +47,38 @@ public class OrderController {
     public ResponseEntity<ApiResponse<OrderCreateResponse>> createOrder(
             @Parameter(description = "주문 데이터 (JSON)", required = true)
             @RequestPart("orderData") @Valid OrderCreateRequest request,
-            
+
             @Parameter(description = "상품 이미지 파일", required = false)
             @RequestPart(value = "productImage", required = false) MultipartFile productImage,
-            
+
             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
-                
+
         log.info("Creating order for member: {}", userDetails.getUserId());
 
         // DTO -> Entity 변환
         Order orderData = request.toEntity();
-        
+
         // 지역 설정 (regionId가 있는 경우)
         if (request.getRegionId() != null) {
             Region region = regionRepository.findById(request.getRegionId())
                     .orElseThrow(() -> new ResourceNotFoundException("Region not found: " + request.getRegionId()));
             orderData.setRegion(region);
         }
-        
+
         // 연관 엔티티들 설정
         if (request.getOptions() != null && !request.getOptions().isEmpty()) {
             request.getOptions().forEach(optionReq -> {
                 orderData.addOrderOption(optionReq.toEntity());
             });
         }
-        
+
         if (request.getMessages() != null && !request.getMessages().isEmpty()) {
             request.getMessages().forEach(messageReq -> {
                 orderData.addOrderMessage(messageReq.toEntity());
             });
         }
-        
+
         if (request.getSenders() != null && !request.getSenders().isEmpty()) {
             request.getSenders().forEach(senderReq -> {
                 orderData.addOrderSender(senderReq.toEntity());
